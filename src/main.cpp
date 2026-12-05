@@ -10,6 +10,8 @@ hash table
 need to clear leds after each one is diplayed 
 why chose binary store
 button 4 issues (has to be pressed at exaclt correct time)
+getting the morse code reader to stop reading when less then 5 
+what to do if the morse code wasnt a possible option 
 */
 
 /*
@@ -273,6 +275,8 @@ int MorseReadin()
   
 while(true)
 {
+
+  
   //should be up
     if(button3UP == 0 ) // if button is pressed this will be true 
     {
@@ -310,6 +314,9 @@ while(true)
      
 
 }
+printf("morseread in is broken");
+return 0;
+}
     
     
     
@@ -321,8 +328,6 @@ while(true)
 
 
   
-}
-
 
 
 char MorseCharGet()
@@ -330,10 +335,16 @@ char MorseCharGet()
   uint8_t currentCharbits = 0b101; // adds the start bits to the front 
   int currentCharLength = 3;
 
-  while (button4UP != 0 || currentCharLength == 8) // checks if buttom 4 is pressed (thats the character recorded (then front load 0s if necesary))
+  while (currentCharLength < 8) // checks if buttom 4 is pressed (thats the character recorded (then front load 0s if necesary))
   {
+    if(button4UP == 0)
+    {
+      printf("b4 press");
+      break;
+    }
     currentCharbits = (currentCharbits << 1) | MorseReadin(); // reads 1 or 0 and adds it to our current bits 
     currentCharLength++; 
+    
   
   }
   // leading 0s area already techniquly added 
