@@ -276,7 +276,10 @@ int MorseReadin()
 while(true)
 {
 
-  
+  if(button4UP == 0)
+    {
+      return -1;
+    }
   //should be up
     if(button3UP == 0 ) // if button is pressed this will be true 
     {
@@ -289,7 +292,7 @@ while(true)
     if(button3UP == 1 && timerRunning )
     {
       lightClear();
-      time1 = buttontimer.elapsed_time().count() / 100000.0f; // convert into secconds
+      time1 = buttontimer.elapsed_time().count() / 1000000.0f; // convert into secconds
       buttontimer.stop();
       printf("time1: %.3f seconds\r\n", time1);
       buttontimer.reset();
@@ -306,7 +309,7 @@ while(true)
 
         
       }
-    if(time1 >= 0.0001f && time1 <= 2.0f)
+    if(time1 >= 0.05f && time1 <= 2.0f)
       {
         printf("returned a 0");
         return 0;
@@ -337,12 +340,14 @@ char MorseCharGet()
 
   while (currentCharLength < 8) // checks if buttom 4 is pressed (thats the character recorded (then front load 0s if necesary))
   {
-    if(button4UP == 0)
+    int bit = MorseReadin();
+    if(bit == -1)
     {
       printf("b4 press");
       break;
     }
-    currentCharbits = (currentCharbits << 1) | MorseReadin(); // reads 1 or 0 and adds it to our current bits 
+    printf("gothere");
+    currentCharbits = (currentCharbits << 1) | bit; // reads 1 or 0 and adds it to our current bits 
     currentCharLength++; 
     
   
