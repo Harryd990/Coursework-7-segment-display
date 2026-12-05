@@ -14,7 +14,7 @@ why chose binary store
 /*
 add basic code to header file 
 add interupt so if other buttom is pressed it starts displaying that instead
-change the lists to arrays (prolly)
+change the lists to arrays (prolly) // vectors 
 */
 
 
@@ -36,7 +36,8 @@ DigitalOut DP(D7);
 DigitalIn button1(D8, PullUp);
 DigitalIn button2(D9, PullUp);
 DigitalIn button3UP(D10, PullUp);
-//DigitalIn Button3Down(D11, PullDown);
+DigitalIn button4UP(D11, PullUp);
+
 
 
 
@@ -46,8 +47,58 @@ DigitalOut leds[8] = {
     DigitalOut(D4), DigitalOut(D5), DigitalOut(D6), DigitalOut(D7)
 };
 
+/*
+dot = 0
+dash = 1
+look up table for give in binary int ( morse code )
+and get out a character 
+start bit(s) as the actual morse code is 5 bits max 
+so before each morse code message 101 is added
+as for some ones its 000 and others 0000 which is the same integer so start bit is added
+leading 0s are added to fill it up to 8 bits (kinda unessery)
+*/
+unordered_map<uint8_t, char> morse
+{
+    {0b00010101, 'A'},
+    {0b01011000, 'B'},
+    {0b01011010, 'C'},
+    {0b00101100, 'D'},
+    {0b00001010, 'E'},
+    {0b01010010, 'F'},
+    {0b00101110, 'G'},
+    {0b01010000, 'H'},
+    {0b00010100, 'I'},
+    {0b01010111, 'J'},
+    {0b00101101, 'K'},
+    {0b01010100, 'L'},
+    {0b00010111, 'M'},
+    {0b00010110, 'N'},
+    {0b00101111, 'O'},
+    {0b01010110, 'P'},
+    {0b01011101, 'Q'},
+    {0b00101010, 'R'},
+    {0b00101000, 'S'},
+    {0b00001011, 'T'},
+    {0b00101001, 'U'},
+    {0b01010001, 'V'},
+    {0b00101011, 'W'},
+    {0b01011001, 'X'},
+    {0b01011011, 'Y'},
+    {0b01011100, 'Z'},
+    {0b10111111, '0'},
+    {0b10101111, '1'},
+    {0b10100111, '2'},
+    {0b10100011, '3'},
+    {0b10100001, '4'},
+    {0b10100000, '5'},
+    {0b10110000, '6'},
+    {0b10111000, '7'},
+    {0b10111100, '8'},
+    {0b10111110, '9'}
+};
 
-unordered_map<char, uint8_t> segments = {
+unordered_map<char, uint8_t> segments = 
+{
     {'A', 0b00100011}, // a,b,f
     {'B', 0b01101100}, // c,d,f,g
     {'C', 0b01100001}, // a,f,g
@@ -200,50 +251,102 @@ character is added to a string
 
 repetes untill button is held for 2+ secconds to show that all the characters is enetered 
 after all characters are entered word is displayed 
+
+
+2 halfs 
+input 
+= timer after x secconds dot after y its a dash + extras 
+
+comuter
+store dots and dashes as binary number using bitshifts / binary multiplication 
+then lookup table for binary to characters 
+returns string 
 */
 
-void MorseCoder()
+string MorseCoder()
+{
+  string output = "";
+  
+  while (button4UP == 1)
+  {
+    
+  }
+  
+  return(output);
+
+  
+}
+char MorseCharGet()
+{
+  uint8_t currentCharbits = 0b101; // adds the start bits to the front 
+  int currentCharLength = 3;
+
+  while (button4UP == 0) // checks if buttom 4 is pressed (thats the character recorded (then front load 0s if necesary))
+  {
+    currentCharbits = (currentCharbits << 1) | MorseReadin(); // reads 1 or 0 and adds it to our current bits 
+    currentCharLength++; 
+  
+  }
+  // leading 0s area already techniquly added 
+  return(morse.at(currentCharbits));
+
+  
+  
+
+}
+int MorseReadin()
 {
   Timer buttontimer;
   float time1 = 0;
+  bool timerRunning = false;
   
   
   
-  while(true)
-  {
+  
+
     
     //should be up
     if(button3UP == 0 ) // if button is pressed this will be true 
     {
       
       buttontimer.start();
-      lightdisplay(parser('0'));
+      timerRunning = true;
+      
     }
-    else // when button is not pressed (only realy matters when button is relesed)
+    // should happen when button 3 has just stopped rtunning so when its 1 and the timer is still going 
+    if(button3UP == 1 && timerRunning )
     {
       lightClear();
       time1 = buttontimer.elapsed_time().count() / 100000.0f; // convert into secconds
       buttontimer.stop();
+      printf("time1: %.3f seconds\r\n", time1);
       buttontimer.reset();
+      timerRunning = false;
       
     }
+    
     
 
     if(time1 != 0.0f )
     {
-      if(time1 >=1.0f)
+      
+      if(time1 >=2.0f)
       {
-        lightdisplay(parser('1'));
+        return 1;
+
+        
       }
       else
       {
-        lightdisplay(parser('0'));
+        return 0;
       }
       time1 = 0;
     }
 
-  }
+
+  
 }
+
 
 
 int main()
@@ -262,7 +365,12 @@ int main()
 
  while (true)
  {
-  MorseCoder();
+  if(button4UP == 0)
+  {
+    MorseCoder();
+
+  }
+  
   
   
   
@@ -281,7 +389,7 @@ int main()
   }
   */
   
-  
+ 
 
   if (button1 == 0)
   {
