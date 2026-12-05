@@ -288,7 +288,11 @@ char MorseCharGet()
   
   }
   // leading 0s area already techniquly added 
-  return(morse.at(currentCharbits));
+  char output = morse.at(currentCharbits);
+  lightdisplay(parser(output));
+  thread_sleep_for(500);
+  lightClear();
+  return(output);
 
   
   
