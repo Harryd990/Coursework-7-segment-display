@@ -9,6 +9,7 @@ why i chose list
 hash table 
 need to clear leds after each one is diplayed 
 why chose binary store
+button 4 issues (has to be pressed at exaclt correct time)
 */
 
 /*
@@ -37,7 +38,7 @@ DigitalIn button1(D8, PullUp);
 DigitalIn button2(D9, PullUp);
 DigitalIn button3UP(D10, PullUp);
 DigitalIn button4UP(D11, PullUp);
-
+Timer buttontimer;
 
 
 
@@ -262,54 +263,17 @@ store dots and dashes as binary number using bitshifts / binary multiplication
 then lookup table for binary to characters 
 returns string 
 */
-
-string MorseCoder()
-{
-  string output = "";
-  
-  while (button4UP == 1)
-  {
-    
-  }
-  
-  return(output);
-
-  
-}
-char MorseCharGet()
-{
-  uint8_t currentCharbits = 0b101; // adds the start bits to the front 
-  int currentCharLength = 3;
-
-  while (button4UP == 0) // checks if buttom 4 is pressed (thats the character recorded (then front load 0s if necesary))
-  {
-    currentCharbits = (currentCharbits << 1) | MorseReadin(); // reads 1 or 0 and adds it to our current bits 
-    currentCharLength++; 
-  
-  }
-  // leading 0s area already techniquly added 
-  char output = morse.at(currentCharbits);
-  lightdisplay(parser(output));
-  thread_sleep_for(500);
-  lightClear();
-  return(output);
-
-  
-  
-
-}
 int MorseReadin()
 {
-  Timer buttontimer;
   float time1 = 0;
   bool timerRunning = false;
   
   
   
   
-
-    
-    //should be up
+while(true)
+{
+  //should be up
     if(button3UP == 0 ) // if button is pressed this will be true 
     {
       
@@ -328,28 +292,78 @@ int MorseReadin()
       timerRunning = false;
       
     }
-    
-    
 
-    if(time1 != 0.0f )
-    {
-      
-      if(time1 >=2.0f)
+
+    if(time1 >=2.0f)
       {
+        printf("returned a 1");
         return 1;
+        
 
         
       }
-      else
+    if(time1 >= 0.0001f && time1 <= 2.0f)
       {
+        printf("returned a 0");
         return 0;
       }
-      time1 = 0;
-    }
+     
+
+}
+    
+    
+    
+    
+
+  
+      
+    
 
 
   
 }
+
+
+
+char MorseCharGet()
+{
+  uint8_t currentCharbits = 0b101; // adds the start bits to the front 
+  int currentCharLength = 3;
+
+  while (button4UP != 0 || currentCharLength == 8) // checks if buttom 4 is pressed (thats the character recorded (then front load 0s if necesary))
+  {
+    currentCharbits = (currentCharbits << 1) | MorseReadin(); // reads 1 or 0 and adds it to our current bits 
+    currentCharLength++; 
+  
+  }
+  // leading 0s area already techniquly added 
+  char output = morse.at(currentCharbits);
+  lightdisplay(parser(output));
+  thread_sleep_for(500);
+  lightClear();
+  return(output);
+
+  
+  
+
+}
+
+
+
+string MorseCoder()
+{
+  string output = "";
+  
+  while (button4UP == 1)
+  {
+    
+  }
+  
+  return(output);
+
+  
+}
+
 
 
 
@@ -369,11 +383,16 @@ int main()
 
  while (true)
  {
-  if(button4UP == 0)
+  
+ /*
+ if(button4UP == 0)
   {
     MorseCoder();
 
   }
+ */
+  
+  char temp = MorseCharGet();
   
   
   
