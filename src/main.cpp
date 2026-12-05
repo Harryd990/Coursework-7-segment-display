@@ -341,9 +341,9 @@ char MorseCharGet()
   while (currentCharLength < 8) // checks if buttom 4 is pressed (thats the character recorded (then front load 0s if necesary))
   {
     int bit = MorseReadin();
-    if(bit == -1)
+    if(bit == -1) // if a 1 was returned (buton 4 was pressed within the morse read then stop and then perform the bin-> char convert on whats currently there)
     {
-      printf("b4 press");
+      
       break;
     }
     printf("gothere");
@@ -368,16 +368,33 @@ char MorseCharGet()
 
 string MorseCoder()
 {
-  string output = "";
-  
-  while (button4UP == 1)
-  {
-    
-  }
-  
-  return(output);
+  string output = ""; // output = nothing at start
 
-  
+  while (true)
+  {
+    while (button3UP == 1 && button4UP == 1) // if nether button is pressed just chil
+    {
+      thread_sleep_for(10);
+    }
+
+    if (button4UP == 0) // if button 4 is pressed then end and return out string 
+    {
+      while (button4UP == 0) // adds a chill step for if we ae hilding and then returns out out
+      {
+        thread_sleep_for(10);
+      }
+      return output;
+    }
+    // gets a char and then adds it to out string (output)
+
+    char currentChar = MorseCharGet();
+    output += currentChar;
+
+    while (button4UP == 0)
+    {
+      thread_sleep_for(10);
+    }
+  }
 }
 
 
@@ -408,7 +425,9 @@ int main()
   }
  */
   
-  char temp = MorseCharGet();
+  
+    combination(MorseCoder());
+  
   
   
   
