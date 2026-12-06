@@ -11,23 +11,18 @@ need to clear leds after each one is diplayed
 why chose binary store
 button 4 issues (has to be pressed at exaclt correct time)
 getting the morse code reader to stop reading when less then 5 
-what to do if the morse code wasnt a possible option 
+what to do if the morse code wasnt a possible option
+why chose specific times for dots/dashes 
 */
 
 /*
-add basic code to header file 
+add tabels header file 
 add interupt so if other buttom is pressed it starts displaying that instead
 change the lists to arrays (prolly) // vectors 
 */
 
 
-/*
-hash table to link Characters to their LEDs
-eg A = 35
-LED combination stored as 8 bit integer
-A = 1, B = 2, C = 4, D = 8, E = 16, F = 32, G = 64, DP = 128
-so this shows that to show the character A on the display you need lights F B A to be turned on 
-*/
+
 DigitalOut A(D0);
 DigitalOut B(D1);
 DigitalOut C(D2);
@@ -99,7 +94,13 @@ unordered_map<uint8_t, char> morse
     {0b10111100, '8'},
     {0b10111110, '9'}
 };
-
+/*
+hash table to link Characters to their LEDs
+eg A = 35
+LED combination stored as 8 bit integer
+A = 1, B = 2, C = 4, D = 8, E = 16, F = 32, G = 64, DP = 128
+so this shows that to show the character A on the display you need lights F B A to be turned on 
+*/
 unordered_map<char, uint8_t> segments = 
 {
     {'A', 0b00100011}, // a,b,f
@@ -212,6 +213,11 @@ void lightClear()
   }
   
 }
+
+/*
+calls both parser and light display and converts from strings to characters 
+so i can just call this on any string and it will display the whole thing with correct timings
+*/
 void combination(string input)
 {
   int stringLen = input.size();
@@ -237,33 +243,10 @@ void combination(string input)
 
 
 /*
-will be called when button 3 is pressed calling the morse coder function 
+takes a input of how long button 3 was pressed down
+and converts that to 0 or 1 that is then returned 
 
-records how long button was held for 
-if button is held for 0 -> 0.2 secconds = dot
-if button helf for 0.2 -> 1 secconds = dash 
-if no button was pressed for 1 seccond calculate what character was inputted 
-
-returns a string 
-after button is pressed 
-new list of bools is made (dot = false dash = true)
-record inputs for that character 
-gap happens 
-character is displayed on the display 
-character is added to a string 
-
-repetes untill button is held for 2+ secconds to show that all the characters is enetered 
-after all characters are entered word is displayed 
-
-
-2 halfs 
-input 
-= timer after x secconds dot after y its a dash + extras 
-
-comuter
-store dots and dashes as binary number using bitshifts / binary multiplication 
-then lookup table for binary to characters 
-returns string 
+and button 4 used as a escape input 
 */
 int MorseReadin()
 {
@@ -276,7 +259,7 @@ int MorseReadin()
 while(true)
 {
 
-  if(button4UP == 0)
+  if(button4UP == 0) // used as a break so if button 4 is pressed that is end of the character 
     {
       return -1;
     }
@@ -301,23 +284,29 @@ while(true)
     }
 
 
-    if(time1 >=0.40f)
+    if(time1 >=0.40f) // dash 
       {
         printf("returned a 1");
+        lightdisplay(parser('1')); // shows user what they just did 
+        thread_sleep_for(100);
+        lightClear();
         return 1;
         
 
         
       }
-    if(time1 >= 0.05f && time1 <= 0.40f)
+    if(time1 >= 0.05f && time1 <= 0.40f) // dot (>= 0.05 to avoid when the button bounces an returns 0 unprompted)
       {
         printf("returned a 0");
+        lightdisplay(parser('0')); // shows user what they just did 
+        thread_sleep_for(100);
+        lightClear();
         return 0;
       }
      
 
 }
-printf("morseread in is broken");
+printf("morseread in is broken"); // complaines that not all paths lead to a return so had to throw this in as a error 
 return 0;
 }
     
@@ -331,39 +320,46 @@ return 0;
 
 
   
+/* takes morse reads untill button 4 has been pressed (break happens) 
+and adds the binary bits to a binary byte 
+with our start bits already on there 
+*/ 
 
-
-char MorseCharGet()
+char MorseCharGet() 
 {
   uint8_t currentCharbits = 0b101; // adds the start bits to the front 
   int currentCharLength = 3;
 
   while (currentCharLength < 8) // checks if buttom 4 is pressed (thats the character recorded (then front load 0s if necesary))
   {
-    int bit = MorseReadin();
+    int bit = MorseReadin(); // reads 1 or 0
     if(bit == -1) // if a 1 was returned (buton 4 was pressed within the morse read then stop and then perform the bin-> char convert on whats currently there)
     {
       
       break;
     }
-    printf("gothere");
-    currentCharbits = (currentCharbits << 1) | bit; // reads 1 or 0 and adds it to our current bits 
+    
+    currentCharbits = (currentCharbits << 1) | bit; //shifts numbner to the left and adds our bit on the back 
     currentCharLength++; 
     
   
   }
-  // leading 0s area already techniquly added 
-  char output = morse.at(currentCharbits);
-  lightdisplay(parser(output));
+  // leading 0s area already techniquly added so we dont need to do any of that 
+  char output = morse.at(currentCharbits);// uses our hashtable to get wha the character that corisponds to the binary in
+  lightdisplay(parser(output)); // prints character with respective space and such
   thread_sleep_for(500);
   lightClear();
-  return(output);
+  return(output); // gives out the char that will be then added to a string 
 
   
   
 
 }
 
+
+/*brings it all together 
+calls morse char get for each char in a string untill button 4 is pressed and then stops taking inputs and displays our whole string 
+*/ 
 
 
 string MorseCoder()
