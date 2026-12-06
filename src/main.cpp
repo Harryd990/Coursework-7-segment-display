@@ -301,7 +301,7 @@ while(true)
     }
 
 
-    if(time1 >=2.0f)
+    if(time1 >=0.40f)
       {
         printf("returned a 1");
         return 1;
@@ -309,7 +309,7 @@ while(true)
 
         
       }
-    if(time1 >= 0.05f && time1 <= 2.0f)
+    if(time1 >= 0.05f && time1 <= 0.40f)
       {
         printf("returned a 0");
         return 0;
